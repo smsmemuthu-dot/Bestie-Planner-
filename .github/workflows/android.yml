@@ -1,0 +1,38 @@
+
+name: Build Muthuraj Daily Manager APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MuthurajDailyManager_V1_Source.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract app source
+        run: |
+          unzip -q MuthurajDailyManager_V1_Source.zip -d source
+
+      - name: Build APK
+        run: |
+          cd source/MuthurajDailyManager
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Muthuraj-Daily-Manager-APK
+          path: source/MuthurajDailyManager/app/build/outputs/apk/debug/app-debug.apk
